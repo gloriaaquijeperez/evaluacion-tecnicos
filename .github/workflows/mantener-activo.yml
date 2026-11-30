@@ -1,27 +1,33 @@
-# Tarea automática de GitHub que "visita" la base de datos cada 3 días
-# para que el plan gratis de Supabase no pause el proyecto por falta de uso.
-# Lee la dirección y la clave pública desde config.js (no hay que configurar nada más).
-# Debe guardarse en el repositorio con esta ruta exacta:  .github/workflows/mantener-activo.yml
+# Mantiene activo el proyecto de Supabase (plan gratis).
+# Supabase pausa los proyectos con poca actividad en la base de datos durante 7 días.
+# Esta tarea hace consultas reales a la base 2 veces al día, todos los días.
+# Lee la dirección y la clave pública desde config.js.
 name: Mantener activo Supabase
 
 on:
   schedule:
-    - cron: "17 13 */3 * *"   # cada 3 días, 8:17 a. m. hora de Lima
-  workflow_dispatch:          # permite correrla a mano desde la pestaña Actions
+    - cron: "17 13 * * *"   # todos los días, 8:17 a. m. hora de Lima
+    - cron: "17 1 * * *"    # todos los días, 8:17 p. m. hora de Lima
+  workflow_dispatch:        # permite correrla a mano desde la pestaña Actions
 
 jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Avisar a Supabase
+      - name: Consultar la base de datos
         run: |
           URL=$(grep -o 'SUPABASE_URL: *"[^"]*"' config.js | sed 's/.*"\(.*\)"/\1/')
           KEY=$(grep -o 'SUPABASE_ANON_KEY: *"[^"]*"' config.js | sed 's/.*"\(.*\)"/\1/')
           if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "No se encontró la configuración en config.js"; exit 1; fi
           AUTH=""
           case "$KEY" in sb_*) ;; *) AUTH="Authorization: Bearer $KEY" ;; esac
-          curl -sS -f -X POST "$URL/rest/v1/rpc/ping" \
-            -H "apikey: $KEY" ${AUTH:+-H "$AUTH"} \
-            -H "Content-Type: application/json" -d '{}'
-          echo " -> Supabase respondió correctamente"
+          for i in 1 2 3; do
+            # config_publica lee las tablas de configuración y de preguntas (actividad real en la base)
+            curl -sS -f -X POST "$URL/rest/v1/rpc/config_publica" \
+              -H "apikey: $KEY" ${AUTH:+-H "$AUTH"} \
+              -H "Content-Type: application/json" -d '{}' > /dev/null
+            echo "Consulta $i correcta"
+            sleep 20
+          done
+          echo "Supabase respondió correctamente"
