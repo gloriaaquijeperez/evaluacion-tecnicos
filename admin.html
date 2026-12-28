@@ -238,6 +238,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
   .bk-q{padding:12px 14px}
 }
 /* Tablet: tarjetas de resultados en 2 columnas */
+/* Resultados: filtros y botones en una sola línea; en pantallas angostas bajan de línea como antes */
+@media (min-width:1080px){
+  .res-barra{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}
+  .res-barra>.stack-s{display:contents}
+  .res-barra h1{grid-column:1/-1}
+  .res-barra .row{flex-wrap:nowrap;gap:8px!important;white-space:nowrap}
+  .res-barra .stack-s>.row{gap:12px!important;min-width:0}
+  .res-barra label.row{flex:0 1 auto;min-width:0}
+  .res-barra label[for="sel-zona"]{flex:none}
+  .res-barra select{padding:10px 8px;font-size:14px;text-overflow:ellipsis}
+  .res-barra #sel-eval{min-width:110px!important;max-width:270px;flex:0 1 auto}
+  .res-barra #sel-zona{min-width:88px!important;max-width:120px}
+  .res-barra .btn{padding:0 12px}
+}
 @media (min-width:600px) and (max-width:900px){table.rc:not(.rc-det) tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}table.rc:not(.rc-det) tr{margin:0}}
 /* Celular: los temas del banco en una fila deslizable */
 @media (max-width:600px){.bk-temas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px}.bk-tema{flex:0 0 190px;scroll-snap-align:start}}
@@ -315,7 +329,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
     <!-- RESULTADOS -->
     <section id="t-res" class="stack" style="gap:20px">
       <div id="res-list" class="stack" style="gap:20px">
-        <div class="headrow">
+        <div class="headrow res-barra">
           <div class="stack-s">
             <h1 style="font-size:34px">Resultados</h1>
             <div class="row" style="gap:16px">
