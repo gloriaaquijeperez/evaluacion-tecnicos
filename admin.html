@@ -241,6 +241,41 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 @media (min-width:600px) and (max-width:900px){table.rc:not(.rc-det) tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}table.rc:not(.rc-det) tr{margin:0}}
 /* Celular: los temas del banco en una fila deslizable */
 @media (max-width:600px){.bk-temas{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:0 -16px;padding-left:16px;padding-right:16px}.bk-tema{flex:0 0 190px;scroll-snap-align:start}}
+/* Pasar notas al Directorio */
+.ftp{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(13,27,46,.72);backdrop-filter:blur(5px)}
+.ftp.on{display:flex}
+.ftp-caja{width:min(1080px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);color:#11162d}
+.ftp-cab{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:22px 26px 16px;border-bottom:1px solid #dbe3f0}
+.ftp-cab h2{margin:0;font-size:20px;letter-spacing:-.3px}.ftp-cab p{margin:4px 0 0;font-size:13px;color:#56617c}
+.ftp-x{border:0;background:#edf1f8;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer;color:#11162d;flex:none}
+.ftp-cuerpo{padding:20px 26px;overflow:auto}
+.ftp-pie{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 26px;border-top:1px solid #dbe3f0;background:#f8fafd}
+.ftp h3{margin:0 0 10px;font-size:14px}.ftp h3 b{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:#10285F;color:#fff;font-size:12px}
+.ftp-paso{margin-bottom:22px}
+.ftp-meses{display:flex;flex-wrap:wrap;gap:8px}
+.ftp-mes{padding:10px 16px;border-radius:12px;border:1.5px solid #cfd8e8;background:#fff;font:600 14px inherit;font-family:inherit;color:#11162d;cursor:pointer;text-align:left}
+.ftp-mes small{display:block;font-weight:500;font-size:11.5px;color:#56617c;margin-top:2px}
+.ftp-mes[aria-pressed="true"]{background:#10285F;border-color:#10285F;color:#fff}.ftp-mes[aria-pressed="true"] small{color:#CFE4FA}
+.ftp-mes:disabled{opacity:.55;cursor:not-allowed;background:#f3f5fa}
+.ftp-fechas{display:flex;gap:12px;flex-wrap:wrap}.ftp-fechas label{font-size:12px;font-weight:700;color:#56617c}
+.ftp-fechas input{display:block;margin-top:5px;padding:10px 12px;border:1.5px solid #cfd8e8;border-radius:10px;font:500 14px inherit;font-family:inherit}
+.ftp-frase{padding:14px 16px;border-radius:12px;background:#E6F2FD;color:#10285F;font-size:14.5px;line-height:1.5}
+.ftp-av{padding:11px 14px;border-radius:12px;margin-bottom:10px;font-size:13.5px;line-height:1.5;background:#fff5df;border:1px solid #f1d08a;color:#5b3d00}
+.ftp-av.mal{background:#ffecec;border-color:#f3b0b0;color:#7d1414}.ftp-av.bien{background:#e5f8f1;border-color:#9fdcc6;color:#0b4a37}
+.ftp-av details{margin-top:4px}.ftp-av summary{cursor:pointer;font-weight:700}
+.ftp-av select{margin-left:8px;padding:5px 8px;border-radius:8px;border:1px solid #cfd8e8;font:inherit;max-width:260px}
+.ftp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.ftp-kpi div{padding:12px 14px;border:1px solid #dbe3f0;border-radius:12px;font-size:12px;color:#56617c}
+.ftp-kpi div>b{display:block;font-size:19px;color:#11162d;margin-bottom:2px}.ftp-kpi s{text-decoration:none;font-weight:500;color:#56617c}
+.ftp-tabla{overflow-x:auto;border:1px solid #dbe3f0;border-radius:12px}
+.ftp-tabla table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
+.ftp-tabla th{position:sticky;top:0;text-align:left;font-size:11.5px;color:#56617c;background:#f3f6fb;padding:9px 12px}
+.ftp-tabla td{padding:9px 12px;border-top:1px solid #e9eef6;white-space:nowrap}.ftp-tabla td:first-child{white-space:normal}
+.ftp-tabla td small{color:#56617c}.ftp-tabla td s{text-decoration:none;color:#56617c}.ftp-sube{color:#087d66}.ftp-baja{color:#b32626}
+.ftp-ok{display:flex;gap:9px;align-items:flex-start;font-size:14px;margin:14px 0 0;cursor:pointer}.ftp-ok input{margin-top:3px;width:17px;height:17px}
+.ftp-hist{list-style:none;margin:0;padding:0}.ftp-hist li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #e9eef6;font-size:13.5px}
+.ftp-hist small{display:block;color:#56617c}
+@media(max-width:640px){.ftp{padding:0}.ftp-caja{max-height:100vh;height:100vh;border-radius:0}.ftp-cab,.ftp-cuerpo,.ftp-pie{padding-left:16px;padding-right:16px}.ftp-pie .btn{flex:1;justify-content:center}}
 </style>
 </head>
 <body>
@@ -296,6 +331,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
             <span class="muted" style="font-size:13px" id="upd"></span>
             <button class="btn ghost" type="button" id="btn-refresh">Actualizar</button>
             <button class="btn" type="button" id="btn-xls"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Descargar Excel</button>
+            <button class="btn ghost" type="button" id="btn-pasar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>Pasar notas al Directorio</button>
           </div>
         </div>
         <p class="okmsg" id="xls-msg" hidden></p>
@@ -477,6 +513,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
     <div class="row" style="justify-content:flex-end"><button class="btn ghost" type="button" id="i-cancel">Cerrar</button><button class="btn" type="button" id="i-go" disabled>Importar</button></div>
   </div>
 </div>
+
+<!-- Pasar notas al Directorio -->
+<div class="ftp" id="ftp" role="dialog" aria-modal="true" aria-labelledby="ftp-t"><div class="ftp-caja">
+  <div class="ftp-cab"><div><h2 id="ftp-t">Pasar notas al Directorio</h2><p id="ftp-sub"></p></div><button class="ftp-x" type="button" id="ftp-x" aria-label="Cerrar">✕</button></div>
+  <div class="ftp-cuerpo" id="ftp-c" aria-live="polite"></div><div class="ftp-pie" id="ftp-p"></div>
+</div></div>
 
 <!-- SheetJS con soporte de estilos (colores y bordes en el Excel descargado) -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
@@ -1072,6 +1114,136 @@ $("i-go").onclick = async () => {
     await cargarBanco(); if(BANCOS) await cargarBancos();
   }catch(x){ $("i-err").textContent = "No se pudo importar: " + x.message; $("i-err").hidden = false; b.disabled = false; b.textContent = "Reintentar"; }
 };
+
+/* ================= Pasar notas al Directorio (28-dic-2026) =================
+   Aquí NO hay cálculo ni claves del Directorio: todo lo hace el servidor de Frioteam Connect, que en cada paso comprueba con la
+   base del examen que tu sesión es de administrador. Apagado mientras FT_EXAMEN.activo sea false. */
+const FT_EXAMEN={activo:false,api:'https://frioteam-connect.vercel.app/api/examen-tecnicos'}; /* activo: solo con aprobación de Gloria */
+(function(){
+  let datos=null,sel={mes:'',desde:'',hasta:'',equivalencias:{}},vista=null,ocupado=false,previo=null;
+  /* Todo texto entra como texto, nunca como HTML */
+  function h(tag,at,...hijos){const e=document.createElement(tag);for(const k in at||{}){if(k==='onclick'||k==='onchange')e[k]=at[k];else if(at[k]===true)e.setAttribute(k,'');else if(at[k]!==false&&at[k]!=null)e.setAttribute(k,at[k]);}hijos.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x);});return e;}
+  const MES=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
+  const dia=f=>f?Number(f.slice(8,10))+' '+MES[Number(f.slice(5,7))-1]+' '+f.slice(0,4):'';
+  const cuando=t=>new Date(t).toLocaleString('es-PE',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'America/Lima'});
+  const num=v=>v==null?'—':v.toFixed(2);
+  const nombreMes=id=>{const m=((datos&&datos.meses)||BASE).find(x=>x.id===id);return m?m.etiqueta.toLowerCase():id;};
+  const btn=(t,f,o)=>h('button',Object.assign({type:'button',class:'btn'+((o&&o.clase)?'':' ghost'),onclick:f},(o&&o.off)?{disabled:true}:{}),t);
+  const aviso=(t,c)=>h('div',{class:'ftp-av '+(c||'')},t);
+  const BASE=[{id:'2026-10',etiqueta:'Octubre 2026',recibe:false,cerrado:true},{id:'2026-11',etiqueta:'Noviembre 2026',recibe:false,cerrado:true},{id:'2026-12',etiqueta:'Diciembre 2026',recibe:true}]; /* solo para mostrar mientras está apagado */
+
+  async function pedir(cuerpo){
+    let r,sesion; /* la misma sesión con la que entraste al panel */
+    try{sesion=await token();}catch(e){throw new Error('Tu sesión venció. Cierra esta ventana y vuelve a entrar.');}
+    try{r=await fetch(FT_EXAMEN.api,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sesion},body:JSON.stringify(cuerpo)});}
+    catch(e){throw new Error('No hay conexión con Frioteam Connect. No cambió nada; intenta de nuevo.');}
+    const j=await r.json().catch(()=>null);
+    if(!r.ok||!j)throw new Error((j&&j.error)||'Este botón todavía no está activado en Frioteam Connect.');
+    return j;
+  }
+
+  function pintar(cuerpo,pie,sub){
+    $('ftp-sub').textContent=sub||'Elige a qué mes van las notas y de qué fechas se toman los exámenes.';
+    $('ftp-c').replaceChildren(...cuerpo.filter(Boolean));$('ftp-p').replaceChildren(...pie.filter(Boolean));$('ftp-c').scrollTop=0;
+  }
+  function cerrar(){if(ocupado)return;$('ftp').classList.remove('on');document.body.style.overflow='';vista=null;if(previo)previo.focus();}
+  function esperar(t){ocupado=true;pintar([h('p',{style:'padding:30px 0;text-align:center;color:#56617c'},t)],[]);}
+
+  function rango(){
+    if(!(sel.desde>='2026')||!(sel.hasta>='2026'))return 'Elige la fecha de inicio y la fecha de fin.';
+    if(sel.desde>sel.hasta)return 'La fecha de inicio debe ser anterior a la fecha de fin.';
+    return '';
+  }
+  function elegir(msj){
+    const lista=(datos&&datos.meses)||BASE,ult=lista.length?lista[lista.length-1].etiqueta:'';
+    const frase=h('div',{}),seguir=btn('Ver vista previa',ver,{clase:'btn-teal',off:true});
+    /* Al escribir una fecha solo cambian la frase y el botón: si se volviera a dibujar el campo, se cortaría el año a medias */
+    function revisar(){
+      const falta=!sel.mes?'Elige el mes del Directorio.':rango();
+      frase.replaceChildren(falta?h('p',{style:'font-size:13.5px;color:#56617c'},falta):h('div',{class:'ftp-frase'},'Se actualizará el ',h('b',{},'Directorio de '+nombreMes(sel.mes)),' con los exámenes ',h('b',{},'del '+dia(sel.desde)+' al '+dia(sel.hasta)),'. Los demás meses no cambian.'));
+      seguir.disabled=!!falta||!FT_EXAMEN.activo;
+      meses.querySelectorAll('.ftp-mes').forEach(b=>b.setAttribute('aria-pressed',String(b.value===sel.mes)));
+    }
+    const meses=h('div',{class:'ftp-meses'},lista.map(m=>h('button',{type:'button',class:'ftp-mes',value:m.id,disabled:!m.recibe,onclick:()=>{sel.mes=m.id;revisar();}},m.etiqueta,m.recibe?null:h('small',{},m.cerrado?'Cerrado':'Sin Calificación de técnicos'))));
+    const campo=(t,k)=>{const i=h('input',{type:'date',value:sel[k],min:'2026-01-01',max:'2099-12-31'});i.oninput=i.onchange=()=>{sel[k]=i.value;revisar();};return h('label',{},t,i);};
+    pintar([
+      !FT_EXAMEN.activo&&aviso('Este botón todavía no está activo. Puedes ver los pasos, pero no guarda ni cambia ninguna nota.'),
+      msj&&aviso(msj,'mal'),
+      h('div',{class:'ftp-paso'},h('h3',{},h('b',{},'1'),'¿A qué Directorio van las notas?'),meses,
+        h('p',{style:'font-size:12.5px;color:#56617c;margin:9px 0 0'},'¿Falta un mes después de '+ult+'? Aparecerá aquí cuando se cree en el Directorio.')),
+      h('div',{class:'ftp-paso'},h('h3',{},h('b',{},'2'),'¿De qué fechas se toman los exámenes?'),h('div',{class:'ftp-fechas'},campo('Desde','desde'),campo('Hasta','hasta'))),
+      frase,historial()
+    ],[btn('Cancelar',cerrar),seguir]);
+    revisar();
+  }
+  function historial(){
+    const l=(datos&&datos.historial)||[];
+    if(!l.length)return null;
+    return h('div',{class:'ftp-paso',style:'margin-top:24px'},h('h3',{},'Notas pasadas antes'),h('ul',{class:'ftp-hist'},l.map(v=>h('li',{},
+      h('span',{},'Directorio de '+nombreMes(v.mes)+' · exámenes '+v.etiqueta,h('small',{},'Pasadas el '+cuando(v.creado_en)+(v.deshecho_en?' · deshechas el '+cuando(v.deshecho_en):v.vigente?' · es lo que se ve ahora':' · reemplazadas por otras'))),
+      v.vigente&&!((datos.meses||[]).find(m=>m.id===v.mes)||{}).cerrado?btn('Deshacer',()=>preguntarDeshacer(v)):null))));
+  }
+
+  async function ver(){
+    esperar('Calculando las notas… No se guarda nada todavía.');
+    try{vista=await pedir(Object.assign({accion:'vista'},sel));ocupado=false;previa();}
+    catch(e){ocupado=false;elegir(e.message);}
+  }
+  function nombres(titulo,l){return l.length?aviso(h('details',{},h('summary',{},titulo),l.join(' · '))):null;}
+  function previa(){
+    const v=vista,r=v.resumen,mes=nombreMes(sel.mes);
+    const cambio=(a,d,peor)=>[h('s',{},a==null?'—':a),' → ',h('b',{class:a==null||d==null||a===d?'':((Number(d)>Number(a))!==!!peor?'ftp-sube':'ftp-baja')},d==null?'—':d)];
+    const reemplaza=v.vigente||v.yaTieneNota;
+    const ok=h('input',{type:'checkbox',onchange:()=>{pasar.disabled=!ok.checked;}});
+    const pasar=btn('Pasar notas al Directorio de '+mes,confirmar,{clase:'btn-teal',off:true});
+    pintar([
+      h('div',{class:'ftp-frase',style:'margin-bottom:12px'},'Se actualizará el ',h('b',{},'Directorio de '+mes),' con los exámenes ',h('b',{},v.etiqueta),'. Todavía no se ha guardado nada.'),
+      reemplaza&&aviso(v.vigente?'Ese mes ya tiene notas pasadas ('+v.vigente.etiqueta+', el '+cuando(v.vigente.creado_en)+'). Se reemplazarán por estas.':'Ese mes ya tiene nota de examen. Se reemplazará por esta. Podrás deshacerlo y volverá la actual.'),
+      v.otrasNotas&&v.otrasNotas.toLowerCase()!==mes&&aviso('Ese Directorio todavía muestra las otras notas (informes, fotos, etc.) de '+v.otrasNotas.toLowerCase()+'. El puntaje final se calcula con ellas hasta que se actualicen.'),
+      r.sinCoincidencia.length?h('div',{class:'ftp-av'},h('b',{},'Nombres escritos en el examen que no reconozco en ese Directorio. No se cuentan, salvo que indiques quién es:'),
+        r.sinCoincidencia.map(n=>h('div',{style:'margin-top:7px'},n.nombre+' ('+n.examenes+')'+(n.sugerencia?' · parece ser '+n.sugerencia:''),h('select',{'aria-label':'Quién es '+n.nombre,onchange:e=>{if(e.target.value){sel.equivalencias[n.nombre]=e.target.value;ver();}}},h('option',{value:''},'No contar'),v.personas.map(p=>h('option',{value:p},p)))))):null,
+      Object.keys(sel.equivalencias).length?aviso(h('span',{},'Indicaste: '+Object.entries(sel.equivalencias).map(x=>x[0]+' es '+x[1]).join(' · ')+'. ',h('button',{type:'button',style:'border:0;background:none;text-decoration:underline;cursor:pointer;font:inherit;color:inherit',onclick:()=>{sel.equivalencias={};ver();}},'Quitar'))):null,
+      nombres(r.sinExamen.length+' persona(s) no rindieron en estas fechas: quedan sin nota de examen y su puntaje sale solo de las otras notas',r.sinExamen),
+      nombres(r.anulados.length+' persona(s) con examen anulado: cuenta la nota que sacaron',r.anulados),
+      nombres(r.repetidos.length+' persona(s) rindieron más de una vez: vale el último examen válido',r.repetidos.map(x=>x.nombre+' ('+x.cantidad+')')),
+      r.enCurso?aviso(r.enCurso+' examen(es) siguen en curso y no se cuentan todavía.'):null,
+      h('div',{class:'ftp-kpi'},
+        h('div',{},h('b',{},...cambio(num(v.promedio.antes),num(v.promedio.despues))),'Promedio general /20'),
+        h('div',{},h('b',{},...cambio(num(v.examen.antes),num(v.examen.despues))),'Nota promedio del examen /20'),
+        h('div',{},h('b',{},String(r.examenes)),'exámenes que cuentan'+(r.evaluaciones.length?' · '+r.evaluaciones.join(' · '):''))),
+      h('div',{class:'ftp-tabla'},h('table',{},h('thead',{},h('tr',{},['Técnico','Nota del examen','Puntaje final','Puesto'].map(t=>h('th',{scope:'col'},t)))),
+        h('tbody',{},v.filas.map(f=>h('tr',{},h('td',{},f.nombre+' ',h('small',{},f.zona+(f.nuevo?' · ingreso nuevo':'')),f.anulado?h('span',{class:'chip bad',style:'margin-left:8px'},'Anulado'):null),
+          h('td',{},...cambio(num(f.antes.nota),num(f.despues.nota))),h('td',{},...cambio(num(f.antes.puntaje),num(f.despues.puntaje))),h('td',{},...cambio(f.antes.puesto,f.despues.puesto,true))))))),
+      h('label',{class:'ftp-ok'},ok,h('span',{},'Revisé la vista previa. '+(reemplaza?'Quiero reemplazar la nota del examen del ':'Quiero actualizar el ')+'Directorio de '+mes+'.'))
+    ],[btn('Volver',()=>elegir()),pasar],'Vista previa: antes → después. Colores: verde sube, rojo baja.');
+  }
+  async function confirmar(){
+    const mes=nombreMes(sel.mes);
+    esperar('Pasando las notas al Directorio de '+mes+'…');
+    try{const r=await pedir(Object.assign({accion:'pasar',huella:vista.huella,vigente:vista.vigente?vista.vigente.id:null},sel));await cargar();ocupado=false;listo('Listo. El Directorio de '+mes+' ya muestra las notas '+vista.etiqueta+'.',datos.historial.find(v=>v.id===r.id));}
+    catch(e){ocupado=false;if(vista){previa();$('ftp-c').prepend(aviso(e.message,'mal'));}else elegir(e.message);}
+  }
+  function preguntarDeshacer(v){
+    pintar([h('div',{class:'ftp-frase'},'¿Deshacer las notas del ',h('b',{},'Directorio de '+nombreMes(v.mes)),' ('+v.etiqueta+')? Volverá lo que había antes de pasarlas. Los demás meses no cambian.')],
+      [btn('No, dejarlas',()=>elegir()),btn('Sí, deshacer',async()=>{esperar('Deshaciendo…');
+        try{const r=await pedir({accion:'deshacer',id:v.id});await cargar();ocupado=false;listo('Se deshizo. El Directorio de '+nombreMes(v.mes)+' volvió a '+(r.vuelveAlOriginal?'sus notas originales.':'las notas que tenía antes.'));}
+        catch(e){ocupado=false;elegir(e.message);}},{clase:'btn-teal'})],'Deshacer');
+  }
+  function listo(t,v){vista=null;sel.equivalencias={};pintar([aviso(t,'bien'),h('p',{style:'font-size:13.5px;color:#56617c'},'Se ve en Directorio › Organigrama › Calificación de Técnicos. Si ya lo tenías abierto, vuelve a cargar la página.')],[v?btn('Deshacer',()=>preguntarDeshacer(v)):null,btn('Cerrar',cerrar,{clase:'btn-teal'})],' ');}
+
+  async function cargar(){datos=await pedir({accion:'inicio'});}
+  async function abrir(){
+    previo=document.activeElement;
+    const f=INT.filter(r=>r.fin).map(r=>new Date(r.inicio).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).sort(); /* fechas de la evaluación que estás viendo */
+    sel={mes:'',desde:f[0]||'',hasta:f[f.length-1]||'',equivalencias:{}};
+    $('ftp').classList.add('on');document.body.style.overflow='hidden';$('ftp-x').focus();
+    if(!FT_EXAMEN.activo)return elegir();
+    esperar('Abriendo…');
+    try{await cargar();ocupado=false;elegir();}catch(e){ocupado=false;pintar([aviso(e.message,'mal')],[btn('Cerrar',cerrar)]);}
+  }
+  $('btn-pasar').onclick=abrir;$('ftp-x').onclick=cerrar;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('ftp').classList.contains('on'))cerrar();});
+})();
 
 /* ================= Arranque ================= */
 (async function(){
