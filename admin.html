@@ -278,6 +278,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
 .ftp-av.mal{background:#ffecec;border-color:#f3b0b0;color:#7d1414}.ftp-av.bien{background:#e5f8f1;border-color:#9fdcc6;color:#0b4a37}
 .ftp-av details{margin-top:4px}.ftp-av summary{cursor:pointer;font-weight:700}
 .ftp-av select{margin-left:8px;padding:5px 8px;border-radius:8px;border:1px solid #cfd8e8;font:inherit;max-width:260px}
+.ftp-nom{margin-top:9px;padding-top:9px;border-top:1px solid #f1d08a}.ftp-nom>div:first-child{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.ftp-nom select,.ftp-nom input{margin:0;padding:7px 9px;border-radius:8px;border:1px solid #cfd8e8;background:#fff;color:#11162d;font:inherit;width:auto;max-width:100%}.ftp-nom small{color:#7a5a14}
+.ftp-alta{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:9px}.ftp-alta label{font-size:12px;font-weight:700}.ftp-alta label.ancho{flex:1 1 220px}.ftp-alta input,.ftp-alta select{display:block;width:100%;height:36px;margin-top:4px;font-weight:500;font-size:13.5px}
+.ftp-dato{margin-top:5px}.ftp-dato button{border:0;background:none;padding:0;text-decoration:underline;cursor:pointer;font:inherit;color:inherit}.ftp-falta{margin:8px 0 0;font-size:13px;color:#b32626}
 .ftp-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
 .ftp-kpi div{padding:12px 14px;border:1px solid #dbe3f0;border-radius:12px;font-size:12px;color:#56617c}
 .ftp-kpi div>b{display:block;font-size:19px;color:#11162d;margin-bottom:2px}.ftp-kpi s{text-decoration:none;font-weight:500;color:#56617c}
@@ -1132,9 +1136,9 @@ $("i-go").onclick = async () => {
 /* ================= Pasar notas al Directorio (28-dic-2026) =================
    Aquí NO hay cálculo ni claves del Directorio: todo lo hace el servidor de Frioteam Connect, que en cada paso comprueba con la
    base del examen que tu sesión es de administrador. Apagado mientras FT_EXAMEN.activo sea false. */
-const FT_EXAMEN={activo:false,api:'https://frioteam-connect.vercel.app/api/examen-tecnicos'}; /* activo: solo con aprobación de Gloria */
+const FT_EXAMEN={activo:true,api:'https://frioteam-connect.vercel.app/api/examen-tecnicos'}; /* encendido: aprobado por Gloria el 29-dic-2026 */
 (function(){
-  let datos=null,sel={mes:'',desde:'',hasta:'',equivalencias:{}},vista=null,ocupado=false,previo=null;
+  let datos=null,sel={mes:'',desde:'',hasta:'',equivalencias:{},agregar:{}},vista=null,ocupado=false,previo=null;
   /* Todo texto entra como texto, nunca como HTML */
   function h(tag,at,...hijos){const e=document.createElement(tag);for(const k in at||{}){if(k==='onclick'||k==='onchange')e[k]=at[k];else if(at[k]===true)e.setAttribute(k,'');else if(at[k]!==false&&at[k]!=null)e.setAttribute(k,at[k]);}hijos.flat().forEach(x=>{if(x!=null&&x!==false)e.append(x);});return e;}
   const MES=['ene','feb','mar','abr','may','jun','jul','ago','set','oct','nov','dic'];
@@ -1178,7 +1182,7 @@ const FT_EXAMEN={activo:false,api:'https://frioteam-connect.vercel.app/api/exame
       seguir.disabled=!!falta||!FT_EXAMEN.activo;
       meses.querySelectorAll('.ftp-mes').forEach(b=>b.setAttribute('aria-pressed',String(b.value===sel.mes)));
     }
-    const meses=h('div',{class:'ftp-meses'},lista.map(m=>h('button',{type:'button',class:'ftp-mes',value:m.id,disabled:!m.recibe,onclick:()=>{sel.mes=m.id;revisar();}},m.etiqueta,m.recibe?null:h('small',{},m.cerrado?'Cerrado':'Sin Calificación de técnicos'))));
+    const meses=h('div',{class:'ftp-meses'},lista.map(m=>h('button',{type:'button',class:'ftp-mes',value:m.id,disabled:!m.recibe,onclick:()=>{if(sel.mes!==m.id){sel.equivalencias={};sel.agregar={};propuestos=false;}sel.mes=m.id;revisar();}},m.etiqueta,m.recibe?null:h('small',{},m.cerrado?'Cerrado':'Sin Calificación de técnicos'))));
     const campo=(t,k)=>{const i=h('input',{type:'date',value:sel[k],min:'2026-01-01',max:'2099-12-31'});i.oninput=i.onchange=()=>{sel[k]=i.value;revisar();};return h('label',{},t,i);};
     pintar([
       !FT_EXAMEN.activo&&aviso('Este botón todavía no está activo. Puedes ver los pasos, pero no guarda ni cambia ninguna nota.'),
@@ -1198,25 +1202,73 @@ const FT_EXAMEN={activo:false,api:'https://frioteam-connect.vercel.app/api/exame
       v.vigente&&!((datos.meses||[]).find(m=>m.id===v.mes)||{}).cerrado?btn('Deshacer',()=>preguntarDeshacer(v)):null))));
   }
 
+  /* Nombres que no están en ese Directorio: no agregarlo (así viene), es tal persona, o agregarlo como técnico nuevo */
+  const NUEVO='+nuevo';
+  let fichas={},abiertos=new Map(),propuestos=false; /* abiertos: a medio llenar, todavía no cuentan */
+  async function calcular(){const v=await pedir(Object.assign({accion:'vista'},sel));v.resumen.sinCoincidencia.forEach(n=>{fichas[n.nombre]=n;});return v;}
+  async function cambiar(nombre,f){
+    const antes=JSON.stringify([sel.equivalencias,sel.agregar]);
+    f();esperar('Calculando las notas… No se guarda nada todavía.');
+    try{vista=await calcular();abiertos.delete(nombre);ocupado=false;previa();}
+    catch(e){ocupado=false;[sel.equivalencias,sel.agregar]=JSON.parse(antes);previa();$('ftp-c').prepend(aviso(e.message,'mal'));}
+  }
+  function sinReconocer(alCambiar){
+    const v=vista,sin=v.resumen.sinCoincidencia.map(n=>n.nombre);
+    for(const n in sel.equivalencias)if(!v.personas.includes(sel.equivalencias[n]))delete sel.equivalencias[n];
+    const todos=[...new Set([...sin,...Object.keys(sel.equivalencias),...Object.keys(sel.agregar)])].filter(n=>fichas[n]).sort((a,b)=>a.localeCompare(b,'es'));
+    if(!todos.length)return null;
+    const fila=n=>{
+      const x=fichas[n],a=sel.agregar[n],b=abiertos.get(n),elegido=a||b?NUEVO:sel.equivalencias[n]||'';
+      const poner=(k,val)=>{delete sel.equivalencias[n];delete sel.agregar[n];if(k)sel[k][n]=val;};
+      const redibujar=()=>{el.replaceWith(fila(n));alCambiar();};
+      const elegir=h('select',{'aria-label':'Quién es '+n,onchange:e=>{
+          const q=e.target.value;
+          if(q===NUEVO){abiertos.set(n,{como:x.propuesto,zona:x.zona,cargo:v.cargos[0]||''});return redibujar();}
+          if(!q&&!a&&!sel.equivalencias[n]){abiertos.delete(n);return redibujar();}
+          cambiar(n,()=>poner(q&&'equivalencias',q));
+        }},h('option',{value:'',selected:!elegido},'No agregar'),h('option',{value:NUEVO,selected:elegido===NUEVO},'Agregar como técnico nuevo'),
+        h('optgroup',{label:'Ya está en el Directorio, es:'},v.personas.filter(p=>!a||p!==a.como).map(p=>h('option',{value:p,selected:p===elegido},p))));
+      let extra=null;
+      if(b){
+        const lista=(k,l)=>h('select',{onchange:e=>{b[k]=e.target.value;listo();}},l.includes(b[k])?null:h('option',{value:'',selected:true},'Elige'),l.map(o=>h('option',{value:o,selected:o===b[k]},o)));
+        const nom=h('input',{type:'text',value:b.como,maxlength:80});nom.oninput=()=>{b.como=nom.value;listo();};
+        const ya=btn('Agregar',()=>cambiar(n,()=>poner('agregar',Object.assign({},b))),{clase:'btn-teal'});
+        const listo=()=>{ya.disabled=!(b.como.trim()&&b.zona&&b.cargo);};listo();
+        extra=h('div',{class:'ftp-alta'},h('label',{class:'ancho'},'Nombre en el Directorio',nom),h('label',{},'Zona',lista('zona',v.zonas)),h('label',{},'Cargo',lista('cargo',v.cargos)),ya);
+      }else if(a)extra=h('div',{class:'ftp-dato'},(v.filas.some(f=>f.nombre===a.como)?'Se agregará como ':'No tiene nota en estas fechas, así que no se agregará: ')+a.como+' · '+a.zona+' · '+a.cargo+'. ',h('button',{type:'button',onclick:()=>{abiertos.set(n,Object.assign({},a));redibujar();}},'Cambiar'));
+      const el=h('div',{class:'ftp-nom'},h('div',{},h('span',{},n+' ',h('small',{},x.examenes+(x.examenes===1?' examen':' exámenes')+(x.sugerencia?' · parece ser '+x.sugerencia:''))),elegir),extra);
+      return el;
+    };
+    return h('div',{class:'ftp-av'},h('b',{},'Nombres escritos en el examen que no están en ese Directorio. No se cuentan ni se agregan, salvo que tú lo elijas:'),todos.map(fila));
+  }
+
   async function ver(){
     esperar('Calculando las notas… No se guarda nada todavía.');
-    try{vista=await pedir(Object.assign({accion:'vista'},sel));ocupado=false;previa();}
+    abiertos.clear();
+    try{
+      vista=await calcular();
+      const otra=propuestos?[]:vista.resumen.sinCoincidencia.filter(n=>n.previo);propuestos=true; /* los que agregaste la última vez vienen elegidos */
+      if(otra.length){otra.forEach(n=>{sel.agregar[n.nombre]=n.previo;});try{vista=await calcular();}catch(e){sel.agregar={};}}
+      ocupado=false;previa();
+    }
     catch(e){ocupado=false;elegir(e.message);}
   }
   function nombres(titulo,l){return l.length?aviso(h('details',{},h('summary',{},titulo),l.join(' · '))):null;}
   function previa(){
     const v=vista,r=v.resumen,mes=nombreMes(sel.mes);
-    const cambio=(a,d,peor)=>[h('s',{},a==null?'—':a),' → ',h('b',{class:a==null||d==null||a===d?'':((Number(d)>Number(a))!==!!peor?'ftp-sube':'ftp-baja')},d==null?'—':d)];
-    const reemplaza=v.vigente||v.yaTieneNota;
-    const ok=h('input',{type:'checkbox',onchange:()=>{pasar.disabled=!ok.checked;}});
+    const cambio=(a,d,peor)=>[h('s',{},a==null?'—':a),' → ',h('b',{class:a==null||d==null||isNaN(a)||a===d?'':((Number(d)>Number(a))!==!!peor?'ftp-sube':'ftp-baja')},d==null?'—':d)];
+    const antes=f=>f.antes||{},reemplaza=v.vigente||v.yaTieneNota; /* quien se agrega no tiene «antes» */
+    const altas=v.filas.filter(f=>f.agregado),falta=h('p',{class:'ftp-falta'});
+    const puede=()=>{pasar.disabled=!ok.checked||abiertos.size>0;falta.textContent=abiertos.size?'Falta terminar de agregar a '+[...abiertos.keys()].join(' · ')+'. Presiona «Agregar» o elige «No agregar».':'';};
+    const ok=h('input',{type:'checkbox',onchange:()=>puede()});
     const pasar=btn('Pasar notas al Directorio de '+mes,confirmar,{clase:'btn-teal',off:true});
     pintar([
       h('div',{class:'ftp-frase',style:'margin-bottom:12px'},'Se actualizará el ',h('b',{},'Directorio de '+mes),' con los exámenes ',h('b',{},v.etiqueta),'. Todavía no se ha guardado nada.'),
       reemplaza&&aviso(v.vigente?'Ese mes ya tiene notas pasadas ('+v.vigente.etiqueta+', el '+cuando(v.vigente.creado_en)+'). Se reemplazarán por estas.':'Ese mes ya tiene nota de examen. Se reemplazará por esta. Podrás deshacerlo y volverá la actual.'),
       v.otrasNotas&&v.otrasNotas.toLowerCase()!==mes&&aviso('Ese Directorio todavía muestra las otras notas (informes, fotos, etc.) de '+v.otrasNotas.toLowerCase()+'. El puntaje final se calcula con ellas hasta que se actualicen.'),
-      r.sinCoincidencia.length?h('div',{class:'ftp-av'},h('b',{},'Nombres escritos en el examen que no reconozco en ese Directorio. No se cuentan, salvo que indiques quién es:'),
-        r.sinCoincidencia.map(n=>h('div',{style:'margin-top:7px'},n.nombre+' ('+n.examenes+')'+(n.sugerencia?' · parece ser '+n.sugerencia:''),h('select',{'aria-label':'Quién es '+n.nombre,onchange:e=>{if(e.target.value){sel.equivalencias[n.nombre]=e.target.value;ver();}}},h('option',{value:''},'No contar'),v.personas.map(p=>h('option',{value:p},p)))))):null,
-      Object.keys(sel.equivalencias).length?aviso(h('span',{},'Indicaste: '+Object.entries(sel.equivalencias).map(x=>x[0]+' es '+x[1]).join(' · ')+'. ',h('button',{type:'button',style:'border:0;background:none;text-decoration:underline;cursor:pointer;font:inherit;color:inherit',onclick:()=>{sel.equivalencias={};ver();}},'Quitar'))):null,
+      sinReconocer(puede),
+      altas.length?aviso('Se agrega a ese Directorio: '+altas.map(f=>f.nombre).join(' · ')+'. Sale en el ranking como «Nuevo ingreso», con el puntaje de las notas que tenga, y no entra al promedio general.'):null,
+      v.quitados.length?aviso('La vez anterior agregaste a '+v.quitados.join(' · ')+'. Esta vez no, así que saldrá de ese Directorio.'):null,
       nombres(r.sinExamen.length+' persona(s) no rindieron en estas fechas: quedan sin nota de examen y su puntaje sale solo de las otras notas',r.sinExamen),
       nombres(r.anulados.length+' persona(s) con examen anulado: cuenta la nota que sacaron',r.anulados),
       nombres(r.repetidos.length+' persona(s) rindieron más de una vez: vale el último examen válido',r.repetidos.map(x=>x.nombre+' ('+x.cantidad+')')),
@@ -1226,9 +1278,9 @@ const FT_EXAMEN={activo:false,api:'https://frioteam-connect.vercel.app/api/exame
         h('div',{},h('b',{},...cambio(num(v.examen.antes),num(v.examen.despues))),'Nota promedio del examen /20'),
         h('div',{},h('b',{},String(r.examenes)),'exámenes que cuentan'+(r.evaluaciones.length?' · '+r.evaluaciones.join(' · '):''))),
       h('div',{class:'ftp-tabla'},h('table',{},h('thead',{},h('tr',{},['Técnico','Nota del examen','Puntaje final','Puesto'].map(t=>h('th',{scope:'col'},t)))),
-        h('tbody',{},v.filas.map(f=>h('tr',{},h('td',{},f.nombre+' ',h('small',{},f.zona+(f.nuevo?' · ingreso nuevo':'')),f.anulado?h('span',{class:'chip bad',style:'margin-left:8px'},'Anulado'):null),
-          h('td',{},...cambio(num(f.antes.nota),num(f.despues.nota))),h('td',{},...cambio(num(f.antes.puntaje),num(f.despues.puntaje))),h('td',{},...cambio(f.antes.puesto,f.despues.puesto,true))))))),
-      h('label',{class:'ftp-ok'},ok,h('span',{},'Revisé la vista previa. '+(reemplaza?'Quiero reemplazar la nota del examen del ':'Quiero actualizar el ')+'Directorio de '+mes+'.'))
+        h('tbody',{},v.filas.map(f=>h('tr',{},h('td',{},f.nombre+' ',h('small',{},f.zona+(f.agregado?' · se agrega como ingreso nuevo':f.nuevo?' · ingreso nuevo':'')),f.anulado?h('span',{class:'chip bad',style:'margin-left:8px'},'Anulado'):null),
+          h('td',{},...cambio(num(antes(f).nota),num(f.despues.nota))),h('td',{},...cambio(num(antes(f).puntaje),num(f.despues.puntaje))),h('td',{},...cambio(antes(f).puesto,f.despues.puesto,true))))))),
+      h('label',{class:'ftp-ok'},ok,h('span',{},'Revisé la vista previa. '+(reemplaza?'Quiero reemplazar la nota del examen del ':'Quiero actualizar el ')+'Directorio de '+mes+'.')),falta
     ],[btn('Volver',()=>elegir()),pasar],'Vista previa: antes → después. Colores: verde sube, rojo baja.');
   }
   async function confirmar(){
@@ -1243,13 +1295,14 @@ const FT_EXAMEN={activo:false,api:'https://frioteam-connect.vercel.app/api/exame
         try{const r=await pedir({accion:'deshacer',id:v.id});await cargar();ocupado=false;listo('Se deshizo. El Directorio de '+nombreMes(v.mes)+' volvió a '+(r.vuelveAlOriginal?'sus notas originales.':'las notas que tenía antes.'));}
         catch(e){ocupado=false;elegir(e.message);}},{clase:'btn-teal'})],'Deshacer');
   }
-  function listo(t,v){vista=null;sel.equivalencias={};pintar([aviso(t,'bien'),h('p',{style:'font-size:13.5px;color:#56617c'},'Se ve en Directorio › Organigrama › Calificación de Técnicos. Si ya lo tenías abierto, vuelve a cargar la página.')],[v?btn('Deshacer',()=>preguntarDeshacer(v)):null,btn('Cerrar',cerrar,{clase:'btn-teal'})],' ');}
+  function listo(t,v){vista=null;sel.equivalencias={};sel.agregar={};propuestos=false;pintar([aviso(t,'bien'),h('p',{style:'font-size:13.5px;color:#56617c'},'Se ve en Directorio › Organigrama › Calificación de Técnicos. Si ya lo tenías abierto, vuelve a cargar la página.')],[v?btn('Deshacer',()=>preguntarDeshacer(v)):null,btn('Cerrar',cerrar,{clase:'btn-teal'})],' ');}
 
   async function cargar(){datos=await pedir({accion:'inicio'});}
   async function abrir(){
     previo=document.activeElement;
     const f=INT.filter(r=>r.fin).map(r=>new Date(r.inicio).toLocaleDateString('en-CA',{timeZone:'America/Lima'})).sort(); /* fechas de la evaluación que estás viendo */
-    sel={mes:'',desde:f[0]||'',hasta:f[f.length-1]||'',equivalencias:{}};
+    sel={mes:'',desde:f[0]||'',hasta:f[f.length-1]||'',equivalencias:{},agregar:{}};
+    fichas={};abiertos.clear();propuestos=false;
     $('ftp').classList.add('on');document.body.style.overflow='hidden';$('ftp-x').focus();
     if(!FT_EXAMEN.activo)return elegir();
     esperar('Abriendo…');
