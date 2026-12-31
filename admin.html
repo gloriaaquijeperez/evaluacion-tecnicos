@@ -57,6 +57,8 @@ textarea{resize:vertical;min-height:70px}
 .okmsg{color:var(--ok);font-size:14px;font-weight:500}
 /* Selección de varios exámenes y papelera */
 .rc-chk{width:40px}
+#t-res:not(.borrando) .rc-chk{display:none!important}
+.selbar .muted{font-size:14px}
 .rc-chk input{width:18px;height:18px;margin:0;cursor:pointer;accent-color:var(--low);vertical-align:middle}
 .rc-chk input:disabled{cursor:not-allowed;opacity:.35}
 .selbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 14px;border:1px solid #F2C5C1;background:#FFF8F7;border-radius:12px}
@@ -355,7 +357,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
           <div class="row">
             <span class="muted" style="font-size:13px" id="upd"></span>
             <button class="btn ghost" type="button" id="btn-refresh">Actualizar</button>
-            <button class="btn ghost" type="button" id="btn-trash" hidden title="Exámenes borrados"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>Papelera <span class="cnt" id="trash-n" hidden>0</span></button>
             <button class="btn" type="button" id="btn-xls"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>Descargar Excel</button>
             <button class="btn ghost" type="button" id="btn-pasar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>Pasar notas al Directorio</button>
           </div>
@@ -367,10 +368,15 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);b
           <div class="stat"><span>Nota promedio</span><b id="st-avg">–</b></div>
           <div class="stat"><span>Anulados (salieron de la página)</span><b id="st-exit" style="color:var(--high-ink)">0</b></div>
         </div>
+        <div class="row" style="justify-content:flex-end;gap:8px;margin-bottom:-8px">
+<button class="btn ghost sm" type="button" id="btn-trash" hidden title="Exámenes borrados"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>Papelera <span class="cnt" id="trash-n" hidden>0</span></button>
+            <button class="btn ghost sm" type="button" id="btn-modo-borrar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Borrar exámenes</button>
+        </div>
         <div class="selbar" id="selbar" hidden>
+          <span class="muted" id="sel-hint">Marca en la tabla los exámenes que quieres borrar.</span>
           <b id="sel-n"></b>
           <button class="btn danger sm" type="button" id="btn-del-sel">Borrar seleccionados</button>
-          <button class="lnk" type="button" id="btn-sel-none">Quitar selección</button>
+          <button class="btn ghost sm" type="button" id="btn-sel-none">Cancelar</button>
         </div>
         <div class="two">
           <div class="wide tablebox"><div class="scroll"><table class="rc" style="min-width:860px">
@@ -810,6 +816,7 @@ $("btn-copy").onclick = async () => { try{ await navigator.clipboard.writeText($
 /* ================= Resultados ================= */
 let INT = [], zonaSel = "*", evalSel = null, detalleId = null, poll = null;
 let ELEG = new Set();              // exámenes marcados para borrar varios a la vez
+let BORRANDO = false;              // modo "Borrar exámenes": recién ahí se muestran las casillas
 let PAPELERA = null, TRASH = [];   // PAPELERA = null si la papelera (9_papelera.sql) no está instalada
 const SEL = "id,evaluacion,nombre,dni,zona,inicio,limite,fin,cierre,nota,total,nota_aprobatoria,salidas,segundos_fuera,envio," +
             "intento_preguntas(orden,tema,texto,correcta,opciones,respuesta,es_correcta),eventos(tipo,segundos,creado)";
@@ -835,7 +842,7 @@ async function cargarResultados(primera){
   }
   if(primera && !poll) poll = setInterval(() => { if(!document.hidden && !$("v-app").hidden && !$("t-res").hidden) cargarResultados(); }, 30000);
 }
-$("sel-eval").onchange = e => { evalSel = e.target.value; detalleId = null; verLista(); cargarResultados(); };
+$("sel-eval").onchange = e => { evalSel = e.target.value; detalleId = null; verLista(); if(BORRANDO) modoBorrar(false); cargarResultados(); };
 $("btn-refresh").onclick = () => cargarResultados();
 $("sel-zona").onchange = e => { zonaSel = e.target.value; pintarResultados(); };
 const visibles = () => zonaSel === "*" ? INT : INT.filter(r => r.zona === zonaSel);
@@ -925,14 +932,22 @@ $("btn-del").onclick = async () => {
 };
 
 /* ================= Selección de varios exámenes ================= */
+function modoBorrar(on){
+  BORRANDO = on; ELEG.clear();
+  $("t-res").classList.toggle("borrando", on);
+  $("btn-modo-borrar").hidden = on;
+  pintarResultados();
+}
 function pintarSel(){
   const V = visibles().filter(r => r.fin), n = ELEG.size, marcados = V.filter(r => ELEG.has(r.id)).length;
-  $("selbar").hidden = !n;
+  $("selbar").hidden = !BORRANDO;
+  $("sel-hint").hidden = n > 0; $("sel-n").hidden = !n; $("btn-del-sel").disabled = !n;
   $("sel-n").textContent = n === 1 ? "1 examen seleccionado" : n + " exámenes seleccionados";
   const all = $("chk-all"); all.checked = V.length > 0 && marcados === V.length; all.indeterminate = marcados > 0 && marcados < V.length; all.disabled = !V.length;
 }
 $("chk-all").onchange = e => { visibles().filter(r => r.fin).forEach(r => e.target.checked ? ELEG.add(r.id) : ELEG.delete(r.id)); pintarResultados(); };
-$("btn-sel-none").onclick = () => { ELEG.clear(); pintarResultados(); };
+$("btn-sel-none").onclick = () => modoBorrar(false);
+$("btn-modo-borrar").onclick = () => modoBorrar(true);
 $("btn-del-sel").onclick = async () => {
   const L = INT.filter(r => ELEG.has(r.id) && r.fin); if(!L.length) return;
   const nombres = L.slice(0, 6).map(r => r.nombre).join(", ") + (L.length > 6 ? " y " + (L.length - 6) + " más" : "");
@@ -942,7 +957,7 @@ $("btn-del-sel").onclick = async () => {
   const b = $("btn-del-sel"); b.disabled = true; b.textContent = "Borrando…";
   try{
     for(let i = 0; i < L.length; i += 40) await api("DELETE", "intentos?id=in.(" + L.slice(i, i + 40).map(r => r.id).join(",") + ")");
-    ELEG.clear(); await cargarResultados(); await contarPapelera();
+    await cargarResultados(); modoBorrar(false); await contarPapelera();
   }catch(e){ await confirmar("No se pudo borrar", e.message, "Entendido"); await cargarResultados(); }
   finally{ b.disabled = false; b.textContent = "Borrar seleccionados"; }
 };
@@ -955,6 +970,7 @@ async function contarPapelera(){
   $("trash-n").textContent = PAPELERA || 0; $("trash-n").hidden = !PAPELERA;
 }
 async function verPapelera(){
+  if(BORRANDO) modoBorrar(false);
   $("res-list").hidden = true; $("res-det").hidden = true; $("res-trash").hidden = false; detalleId = null; window.scrollTo(0,0);
   $("tb-trash").innerHTML = '<tr><td colspan="9" class="empty">Cargando…</td></tr>';
   try{

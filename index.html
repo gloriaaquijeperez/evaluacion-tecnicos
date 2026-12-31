@@ -466,7 +466,13 @@ async function arrancar(){
     };
     if(local && local.id && local.token){
       if(local.terminado){
-        if(!deOtraEval(local)){ pantallaEnviado(local); return; }
+        if(!deOtraEval(local)){
+          // ¿El examen sigue en el sistema? Si el evaluador lo borró (para que vuelva a rendir), se muestra el formulario
+          let existe = true;
+          try{ await conReintentos(() => rpc("retomar_examen", { p_id: local.id, p_token: local.token }), 3); }
+          catch(x){ if(x.message === "INTENTO_INVALIDO") existe = false; }
+          if(existe){ pantallaEnviado(local); return; }
+        }
         borrarLocal();
       }else{
         const p = await conReintentos(() => rpc("retomar_examen", { p_id: local.id, p_token: local.token }), 3);
