@@ -424,6 +424,7 @@ let timer = null, ocultoDesde = null, salidaPendiente = null, pendientes = 0, wa
 /* ---------- arranque ---------- */
 /* Examen cerrado: si está programado, muestra cuándo se abre y se abre solo a esa hora (según la hora del servidor) */
 let esperaTimer = null;
+let EVAL_ACTUAL = "";   // nombre de la evaluación vigente (para olvidar exámenes de evaluaciones anteriores guardados en el equipo)
 function examenCerrado(c){
   const off = c && c.ahora ? Date.parse(c.ahora) - Date.now() : 0, ahora = () => Date.now() + off;
   const abre = c && c.abre_en ? Date.parse(c.abre_en) : null, cierra = c && c.cierra_en ? Date.parse(c.cierra_en) : null;
@@ -453,18 +454,35 @@ async function arrancar(){
   show("v-load");
   const local = leerLocal();
   try{
-    if(local && local.id && local.token){
-      if(local.terminado){ pantallaEnviado(local); return; }
-      const p = await conReintentos(() => rpc("retomar_examen", { p_id: local.id, p_token: local.token }), 3);
-      if(p.terminado){ terminadoDesdeServidor(p, local); return; }
-      cargarExamen(p);
-      const s = await rpc("registrar_salida", { p_id: E.id, p_token: E.token, p_tipo: "recarga" });
-      if(s.terminado){ terminadoDesdeServidor(s, local); return; }
-      E.salidas = s.salidas; E.max = s.max_salidas;
-      abrirExamen(); avisar(true);
-      return;
-    }
     const c = await conReintentos(() => rpc("config_publica", {}), 3);
+    EVAL_ACTUAL = (c && c.evaluacion) || "";
+    // Un examen ya terminado de una evaluación anterior (ej. octubre) no debe bloquear el equipo en la evaluación nueva
+    // Si el examen guardado no dice de qué evaluación es (guardado por la versión anterior), se toma como actual si terminó hace menos de 24 h
+    const deOtraEval = l => {
+      if(!EVAL_ACTUAL) return false;
+      if(l.evaluacion) return l.evaluacion !== EVAL_ACTUAL;
+      const t = Date.parse(l.fin || "");
+      return !(t && Date.now() - t < 24 * 3600 * 1000);
+    };
+    if(local && local.id && local.token){
+      if(local.terminado){
+        if(!deOtraEval(local)){ pantallaEnviado(local); return; }
+        borrarLocal();
+      }else{
+        const p = await conReintentos(() => rpc("retomar_examen", { p_id: local.id, p_token: local.token }), 3);
+        if(p.terminado){
+          if(!deOtraEval(Object.assign({}, local, { fin: local.fin || p.fin }))){ terminadoDesdeServidor(p, local); return; }
+          borrarLocal();
+        }else{
+          cargarExamen(p);
+          const s = await rpc("registrar_salida", { p_id: E.id, p_token: E.token, p_tipo: "recarga" });
+          if(s.terminado){ terminadoDesdeServidor(s, local); return; }
+          E.salidas = s.salidas; E.max = s.max_salidas;
+          abrirExamen(); avisar(true);
+          return;
+        }
+      }
+    }
     if(!c || !c.abierto){ examenCerrado(c); return; }
     $("st-eval").textContent = c.evaluacion + " · Técnicos";
     $("r-n").textContent = c.total; $("r-min").textContent = c.minutos + " min";
@@ -508,7 +526,7 @@ $("btn-ru-yes").onclick = async () => {
   try{ if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{}); }catch(x){}
   try{
     const p = await rpc("iniciar_examen", { p_nombre: DATOS.nombre, p_dni: DATOS.dni, p_zona: DATOS.zona });
-    guardarLocal({ id: p.id, token: p.token, nombre: p.nombre, dni: p.dni, zona: p.zona });
+    guardarLocal({ id: p.id, token: p.token, nombre: p.nombre, dni: p.dni, zona: p.zona, evaluacion: EVAL_ACTUAL });
     cargarExamen(p);
     abrirExamen();
   }catch(x){
@@ -624,7 +642,7 @@ async function enviar(motivo){
 function terminadoDesdeServidor(r, local){
   const base = local || leerLocal() || {};
   const info = { id: base.id || (E && E.id), token: base.token || (E && E.token), nombre: base.nombre || (E && E.nombre), dni: base.dni || (E && E.dni), zona: base.zona || (E && E.zona),
-                 terminado: true, envio: r.envio, fin: r.fin, cierre: r.cierre || null,
+                 evaluacion: base.evaluacion || EVAL_ACTUAL, terminado: true, envio: r.envio, fin: r.fin, cierre: r.cierre || null,
                  nota: r.nota, total: r.total, nota_aprobatoria: r.nota_aprobatoria };
   guardarLocal(info);
   if(timer){ clearInterval(timer); timer = null; }
